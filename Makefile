@@ -8,7 +8,7 @@ SUBPROJECTS += prefs
 
 TWEAK_NAME = TouchBlocker
 TouchBlocker_FILES = Tweak.xm
-TouchBlocker_CFLAGS = -fobjc-arc
+TouchBlocker_CFLAGS = -fobjc-arc -Wno-error=deprecated-declarations
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 include $(THEOS_MAKE_PATH)/aggregate.mk

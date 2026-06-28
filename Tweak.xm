@@ -5,14 +5,24 @@ static BOOL    gShowOverlay;
 static CGRect  gDeadZone;
 static UIView *gOverlay;
 
+static UIWindow *activeKeyWindow(UIApplication *app) {
+    // Scene-based поиск (iOS 13+), без устаревших -windows / -keyWindow
+    for (UIScene *scene in app.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        UIWindowScene *ws = (UIWindowScene *)scene;
+        for (UIWindow *w in ws.windows) {
+            if (w.isKeyWindow) return w;
+        }
+    }
+    return nil;
+}
+
 static void updateOverlay() {
     dispatch_async(dispatch_get_main_queue(), ^{
         UIApplication *app = UIApplication.sharedApplication;
         if (!app) return;                       // процесс без UIApplication (часть демонов)
 
-        UIWindow *kw = nil;
-        for (UIWindow *w in app.windows) { if (w.isKeyWindow) { kw = w; break; } }
-        if (!kw) kw = app.keyWindow;
+        UIWindow *kw = activeKeyWindow(app);
 
         if (gShowOverlay && gEnabled && kw) {
             if (!gOverlay) {
