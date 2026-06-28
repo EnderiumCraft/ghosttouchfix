@@ -1,0 +1,9 @@
+{
+    CFBundleDevelopmentRegion = English;
+    CFBundleExecutable = TouchBlockerPrefs;
+    CFBundleIdentifier = "com.yourname.touchblockerprefs";
+    CFBundleInfoDictionaryVersion = "6.0";
+    CFBundleName = TouchBlockerPrefs;
+    CFBundlePackageType = BNDL;
+    NSPrincipalClass = TBRootListController;
+}

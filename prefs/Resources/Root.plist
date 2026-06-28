@@ -1,0 +1,27 @@
+{
+    items = (
+        { cell = PSGroupCell; footerText = "Отключает выбранную область экрана. Подбери X/Y и размер под угол с ghost touch. Экран iPhone X - 375 x 812 pt."; },
+
+        { cell = PSSwitchCell; label = "Включено"; key = Enabled; default = 1;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+
+        { cell = PSSwitchCell; label = "Показывать область (отладка)"; key = ShowOverlay; default = 0;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+
+        { cell = PSGroupCell; label = "X (отступ слева)"; },
+        { cell = PSSliderCell; key = X; default = 0; min = 0; max = 375;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+
+        { cell = PSGroupCell; label = "Y (отступ сверху)"; },
+        { cell = PSSliderCell; key = Y; default = 0; min = 0; max = 812;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+
+        { cell = PSGroupCell; label = "Ширина"; },
+        { cell = PSSliderCell; key = Width; default = 120; min = 20; max = 375;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+
+        { cell = PSGroupCell; label = "Высота"; },
+        { cell = PSSliderCell; key = Height; default = 120; min = 20; max = 400;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; }
+    );
+}
