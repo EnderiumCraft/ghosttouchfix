@@ -1,0 +1,24 @@
+name: Build .deb
+
+on:
+  push:
+  workflow_dispatch:   # позволяет запускать вручную кнопкой в GitHub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Theos (toolchain + iOS SDKs)
+        uses: Randomblock1/theos-action@v1
+
+      - name: Build package
+        run: make package FINALPACKAGE=1
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TouchBlocker-deb
+          path: packages/*.deb
