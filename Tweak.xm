@@ -1,9 +1,16 @@
 #import <UIKit/UIKit.h>
 
+#define MAX_ZONES 2
+
+typedef struct {
+    BOOL   enabled;
+    CGRect rect;
+} TBZone;
+
 static BOOL    gEnabled;
 static BOOL    gShowOverlay;
-static CGRect  gDeadZone;
-static UIView *gOverlay;
+static TBZone  gZones[MAX_ZONES];
+static UIView *gOverlays[MAX_ZONES];
 
 static UIWindow *activeKeyWindow(UIApplication *app) {
     // Scene-based поиск (iOS 13+), без устаревших -windows / -keyWindow
@@ -17,49 +24,70 @@ static UIWindow *activeKeyWindow(UIApplication *app) {
     return nil;
 }
 
+static BOOL pointBlocked(CGPoint p) {
+    for (int i = 0; i < MAX_ZONES; i++) {
+        if (gZones[i].enabled && CGRectContainsPoint(gZones[i].rect, p)) return YES;
+    }
+    return NO;
+}
+
 static void updateOverlay() {
     dispatch_async(dispatch_get_main_queue(), ^{
         UIApplication *app = UIApplication.sharedApplication;
         if (!app) return;                       // процесс без UIApplication (часть демонов)
-
         UIWindow *kw = activeKeyWindow(app);
 
-        if (gShowOverlay && gEnabled && kw) {
-            if (!gOverlay) {
-                gOverlay = [[UIView alloc] init];
-                gOverlay.userInteractionEnabled = NO;   // оверлей не ловит касания
-                gOverlay.backgroundColor = [UIColor colorWithRed:1 green:0 blue:0 alpha:0.3];
-                gOverlay.layer.borderColor = UIColor.redColor.CGColor;
-                gOverlay.layer.borderWidth = 1.0;
+        for (int i = 0; i < MAX_ZONES; i++) {
+            BOOL show = gShowOverlay && gEnabled && gZones[i].enabled && kw;
+            if (show) {
+                if (!gOverlays[i]) {
+                    UIView *v = [[UIView alloc] init];
+                    v.userInteractionEnabled = NO;   // оверлей не ловит касания
+                    v.backgroundColor = [UIColor colorWithRed:1 green:0 blue:0 alpha:0.3];
+                    v.layer.borderColor = UIColor.redColor.CGColor;
+                    v.layer.borderWidth = 1.0;
+                    gOverlays[i] = v;
+                }
+                gOverlays[i].frame = gZones[i].rect;
+                [kw addSubview:gOverlays[i]];
+                [kw bringSubviewToFront:gOverlays[i]];
+            } else {
+                [gOverlays[i] removeFromSuperview];
+                gOverlays[i] = nil;
             }
-            gOverlay.frame = gDeadZone;
-            [kw addSubview:gOverlay];
-            [kw bringSubviewToFront:gOverlay];
-        } else {
-            [gOverlay removeFromSuperview];
-            gOverlay = nil;
         }
     });
 }
 
+static float prefFloat(NSDictionary *p, NSString *key, float def) {
+    return p[key] ? [p[key] floatValue] : def;
+}
+static BOOL prefBool(NSDictionary *p, NSString *key, BOOL def) {
+    return p[key] ? [p[key] boolValue] : def;
+}
+
 static void loadPrefs() {
     CFStringRef appID = CFSTR("com.yourname.touchblocker");
-    NSDictionary *prefs = nil;
+    NSDictionary *p = nil;
     CFArrayRef keys = CFPreferencesCopyKeyList(appID, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
     if (keys) {
-        prefs = (__bridge_transfer NSDictionary *)
+        p = (__bridge_transfer NSDictionary *)
             CFPreferencesCopyMultiple(keys, appID, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
         CFRelease(keys);
     }
 
-    gEnabled     = prefs[@"Enabled"]     ? [prefs[@"Enabled"] boolValue]     : YES;
-    gShowOverlay = prefs[@"ShowOverlay"] ? [prefs[@"ShowOverlay"] boolValue] : NO;
+    gEnabled     = prefBool(p, @"Enabled", YES);
+    gShowOverlay = prefBool(p, @"ShowOverlay", NO);
 
-    CGFloat x = prefs[@"X"]      ? [prefs[@"X"] floatValue]      : 0;
-    CGFloat y = prefs[@"Y"]      ? [prefs[@"Y"] floatValue]      : 0;
-    CGFloat w = prefs[@"Width"]  ? [prefs[@"Width"] floatValue]  : 120;
-    CGFloat h = prefs[@"Height"] ? [prefs[@"Height"] floatValue] : 120;
-    gDeadZone = CGRectMake(x, y, w, h);
+    // Зона 1 — маленький квадрат СЛЕВА от notch, у самой верхней кромки
+    gZones[0].enabled = prefBool(p, @"Zone1Enabled", YES);
+    gZones[0].rect = CGRectMake(prefFloat(p, @"Z1X", 80),  prefFloat(p, @"Z1Y", 0),
+                                prefFloat(p, @"Z1W", 40),   prefFloat(p, @"Z1H", 14));
+
+    // Зона 2 — маленький квадрат СПРАВА от notch, у самой верхней кромки
+    gZones[1].enabled = prefBool(p, @"Zone2Enabled", YES);
+    gZones[1].rect = CGRectMake(prefFloat(p, @"Z2X", 255), prefFloat(p, @"Z2Y", 0),
+                                prefFloat(p, @"Z2W", 40),   prefFloat(p, @"Z2H", 14));
 
     updateOverlay();
 }
@@ -69,12 +97,11 @@ static void loadPrefs() {
     if (gEnabled && event.type == UIEventTypeTouches) {
         NSSet<UITouch *> *touches = [event allTouches];
         if (touches.count > 0) {
-            BOOL allInside = YES;
+            BOOL allBlocked = YES;
             for (UITouch *t in touches) {
-                CGPoint p = [t locationInView:nil];
-                if (!CGRectContainsPoint(gDeadZone, p)) { allInside = NO; break; }
+                if (!pointBlocked([t locationInView:nil])) { allBlocked = NO; break; }
             }
-            if (allInside) return;
+            if (allBlocked) return;   // все касания в мёртвых зонах — игнорируем
         }
     }
     %orig;

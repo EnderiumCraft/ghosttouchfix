@@ -1,27 +1,47 @@
 {
     items = (
-        { cell = PSGroupCell; footerText = "Отключает выбранную область экрана. Подбери X/Y и размер под угол с ghost touch. Экран iPhone X - 375 x 812 pt."; },
+        { cell = PSGroupCell; footerText = "Блокирует до двух областей экрана. Включи 'Показывать области', подгони маленькие прямоугольники под точки самонажатия у верхней кромки по бокам от notch, затем выключи отладку. Экран iPhone X - 375 x 812 pt. Мин. размер квадрата - 1 pt."; },
 
-        { cell = PSSwitchCell; label = "Включено"; key = Enabled; default = 1;
+        { cell = PSSwitchCell; label = "Включено (глобально)"; key = Enabled; default = 1;
           defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
 
-        { cell = PSSwitchCell; label = "Показывать область (отладка)"; key = ShowOverlay; default = 0;
+        { cell = PSSwitchCell; label = "Показывать области (отладка)"; key = ShowOverlay; default = 0;
           defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
 
-        { cell = PSGroupCell; label = "X (отступ слева)"; },
-        { cell = PSSliderCell; key = X; default = 0; min = 0; max = 375;
+
+        { cell = PSGroupCell; label = "ЗОНА 1 (слева от notch)"; },
+        { cell = PSSwitchCell; label = "Зона 1 включена"; key = Zone1Enabled; default = 1;
           defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
 
-        { cell = PSGroupCell; label = "Y (отступ сверху)"; },
-        { cell = PSSliderCell; key = Y; default = 0; min = 0; max = 812;
+        { cell = PSGroupCell; label = "Зона 1: X (слева, 0-375)"; },
+        { cell = PSSliderCell; key = Z1X; default = 80; min = 0; max = 375;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+        { cell = PSGroupCell; label = "Зона 1: Y (сверху, 0-120)"; },
+        { cell = PSSliderCell; key = Z1Y; default = 0; min = 0; max = 120;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+        { cell = PSGroupCell; label = "Зона 1: Ширина (1-150)"; },
+        { cell = PSSliderCell; key = Z1W; default = 40; min = 1; max = 150;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+        { cell = PSGroupCell; label = "Зона 1: Высота (1-120)"; },
+        { cell = PSSliderCell; key = Z1H; default = 14; min = 1; max = 120;
           defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
 
-        { cell = PSGroupCell; label = "Ширина"; },
-        { cell = PSSliderCell; key = Width; default = 120; min = 20; max = 375;
+
+        { cell = PSGroupCell; label = "ЗОНА 2 (справа от notch)"; },
+        { cell = PSSwitchCell; label = "Зона 2 включена"; key = Zone2Enabled; default = 1;
           defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
 
-        { cell = PSGroupCell; label = "Высота"; },
-        { cell = PSSliderCell; key = Height; default = 120; min = 20; max = 400;
+        { cell = PSGroupCell; label = "Зона 2: X (слева, 0-375)"; },
+        { cell = PSSliderCell; key = Z2X; default = 255; min = 0; max = 375;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+        { cell = PSGroupCell; label = "Зона 2: Y (сверху, 0-120)"; },
+        { cell = PSSliderCell; key = Z2Y; default = 0; min = 0; max = 120;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+        { cell = PSGroupCell; label = "Зона 2: Ширина (1-150)"; },
+        { cell = PSSliderCell; key = Z2W; default = 40; min = 1; max = 150;
+          defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; },
+        { cell = PSGroupCell; label = "Зона 2: Высота (1-120)"; },
+        { cell = PSSliderCell; key = Z2H; default = 14; min = 1; max = 120;
           defaults = "com.yourname.touchblocker"; PostNotification = "com.yourname.touchblocker/prefsChanged"; }
     );
 }

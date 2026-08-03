@@ -1,6 +1,6 @@
 Package: com.yourname.touchblocker
 Name: TouchBlocker
-Version: 0.0.2
+Version: 0.0.4
 Architecture: iphoneos-arm64
 Description: Отключает выбранную область тачскрина (фикс ghost touch)
 Maintainer: you
